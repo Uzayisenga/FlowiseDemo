@@ -57,3 +57,14 @@ jobs:
       - name: Run Python tests
         run: |
           pytest -v
+
+                - name: Start Flowise
+          docker compose up -d
+
+      - name: Wait for Flowise
+        run: |
+          sleep 30
+
+      - name: Check Flowise
+        run: |
+          curl http://localhost:3000
