@@ -34,3 +34,26 @@ jobs:
         run: |
           echo Add other actions to build,
           echo test, and deploy your project.
+
+          name: Flowise QA Tests
+  test:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Run Python tests
+        run: |
+          pytest -v
