@@ -1,0 +1,62 @@
+name: Flowise QA Tests
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+
+  test:
+    name: Run Flowise QA Tests
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # 1. Checkout the repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Set up Python
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 3. Install Python dependencies
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # 4. Start Flowise with Docker
+      - name: Start Flowise
+        run: |
+          docker compose up -d
+
+      # 5. Wait for Flowise to start
+      - name: Wait for Flowise
+        run: |
+          sleep 30
+
+      # 6. Check that Flowise is running
+      - name: Check Flowise
+        run: |
+          curl --fail http://localhost:3000
+
+      # 7. Run automated tests
+      - name: Run Python tests
+        run: |
+          pytest -v
+
+      # 8. Show Flowise logs if something fails
+      - name: Show Flowise logs
+        if: failure()
+        run: |
+          docker compose logs
