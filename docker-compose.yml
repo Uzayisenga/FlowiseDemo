@@ -1,0 +1,12 @@
+services:
+  flowise:
+    image: flowiseai/flowise:3.0.5
+    container_name: flowise-qa-demo
+    ports:
+      - "3000:3000"
+    volumes:
+      - flowise_data:/root/.flowise
+    restart: unless-stopped
+
+volumes:
+  flowise_data:
