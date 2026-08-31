@@ -1,70 +1,62 @@
-# This is a basic workflow to help you get started with Actions
+name: Flowise QA Tests
 
-name: CI
-
-# Controls when the workflow will run
 on:
-  # Triggers the workflow on push or pull request events but only for the "main" branch
   push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+    branches:
+      - main
 
-  # Allows you to run this workflow manually from the Actions tab
+  pull_request:
+    branches:
+      - main
+
   workflow_dispatch:
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
-  # This workflow contains a single job called "build"
-  build:
-    # The type of runner that the job will run on
-    runs-on: ubuntu-latest
 
-    # Steps represent a sequence of tasks that will be executed as part of the job
-    steps:
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-      - uses: actions/checkout@v4
-
-      # Runs a single command using the runners shell
-      - name: Run a one-line script
-        run: echo Hello, world!
-
-      # Runs a set of commands using the runners shell
-      - name: Run a multi-line script
-        run: |
-          echo Add other actions to build,
-          echo test, and deploy your project.
-
-          name: Flowise QA Tests
   test:
-
+    name: Run Flowise QA Tests
     runs-on: ubuntu-latest
 
     steps:
 
+      # 1. Checkout the repository
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # 2. Set up Python
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      # 3. Install Python dependencies
       - name: Install dependencies
         run: |
+          python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run Python tests
+      # 4. Start Flowise with Docker
+      - name: Start Flowise
         run: |
-          pytest -v
-
-                - name: Start Flowise
           docker compose up -d
 
+      # 5. Wait for Flowise to start
       - name: Wait for Flowise
         run: |
           sleep 30
 
+      # 6. Check that Flowise is running
       - name: Check Flowise
         run: |
-          curl http://localhost:3000
+          curl --fail http://localhost:3000
+
+      # 7. Run automated tests
+      - name: Run Python tests
+        run: |
+          pytest -v
+
+      # 8. Show Flowise logs if something fails
+      - name: Show Flowise logs
+        if: failure()
+        run: |
+          docker compose logs
